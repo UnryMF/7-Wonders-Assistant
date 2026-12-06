@@ -1,0 +1,10 @@
+[package]
+name = "wonders-core"
+description = "Game data, randomizer, scoring and CSV export for the 7 Wonders Assistant"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
