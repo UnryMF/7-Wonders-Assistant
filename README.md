@@ -1,81 +1,99 @@
 # 7 Wonders Assistant
 
-Nieoficjalny pomocnik do gry planszowej **7 Wonders** na Androida, napisany w Rust
+An unofficial companion app for the **7 Wonders** board game on Android, written in Rust
 ([Tauri 2](https://tauri.app) + [Leptos](https://leptos.dev)).
 
-> Pierwsza wersja (Python + Kivy, 2020) jest zachowana w branchu
-> [`historical-python-solution`](https://github.com/UnryMF/7-Wonders-Assistant/tree/historical-python-solution).
+> The first version (Python + Kivy, 2020) is kept in the
+> [`historical-python-solution`](https://github.com/UnryMF/7-Wonders-Assistant/tree/historical-python-solution) branch.
 
-## Co potrafi
+## Features
 
-1. **Gracze**: 2–8 osób, podpowiedzi z poprzednich gier, przycisk „skład jak ostatnio”.
-2. **Dodatki**: wybór edycji (1. z 2010 r. albo 2. z 2020 r.), dodatków i plansz promo.
-   Pula cudów aktualizuje się sama, a pojedyncze cuda można wykluczyć.
-   Strony plansz: losowo, losowo wspólna dla stołu, tylko A albo tylko B.
-3. **Kolejność**: losowanie miejsc przy stole i ręczna zmiana przez przeciąganie (drag & drop).
-   Przy każdym graczu widać jego sąsiadów.
-4. **Cuda**: losowanie dla wszystkich albo ponowne losowanie tylko dla zaznaczonych graczy.
-   Stronę A/B przełącza się jednym dotknięciem, a cud można też wybrać ręcznie
-   (jeśli ma go ktoś inny, gracze się zamieniają).
-5. **Rozgrywka**: widok stołu z cudami graczy.
-6. **Punktacja**: arkusz końcowy gry kategoria po kategorii albo jako tabela.
-   - monety przeliczają się automatycznie (3 monety = 1 pkt), długi z Cities liczą się na minus,
-   - kalkulator nauki z symbolami dowolnymi (Gildia Naukowców, Babilon),
-   - remisy rozstrzygają monety, zgodnie z zasadami.
-7. **Wyniki i historia**: podium, rozkład punktów, rewanż jednym przyciskiem,
-   statystyki graczy i cudów.
-8. **Eksport CSV**: udostępnianie przez systemowy share sheet (e-mail, Drive, komunikatory)
-   albo zapis w folderze *Pobrane*. Separator `;` albo `,` ustawia się w Ustawieniach.
+1. **Players**: 2–8 people, suggestions from earlier games and a "same as last time" button.
+2. **Expansions**: pick the edition (1st from 2010 or 2nd from 2020), expansions and promo boards.
+   The wonder pool updates automatically, and single wonders can be left out.
+   Board sides: random per player, random shared by the table, A only or B only.
+3. **Seating**: random seating order, rearranged by drag and drop. Each player's neighbours are shown.
+4. **Wonders**: draw for everyone, or re-draw only for selected players.
+   One tap flips the A/B side, and a wonder can also be picked by hand
+   (if someone else has it, the two players swap).
+5. **Game**: a table view showing every player's wonder.
+6. **Scoring**: the end-of-game score sheet, one category at a time or as a table.
+   - coins convert to points automatically (3 coins = 1 point) and Cities debt counts as negative,
+   - a science calculator that handles wild symbols (Scientists Guild, Babylon),
+   - ties are broken by coins, as in the rules.
+7. **Results and history**: a podium, a per-category breakdown, one-tap rematch,
+   and player and wonder statistics.
+8. **CSV export**: through the Android share sheet (e-mail, Drive, messengers) or saved to
+   *Downloads*. Choose `;` or `,` as the separator in Settings.
 
-Dane są zapisywane tylko w pamięci telefonu (`data.json` + kopia `data.json.bak`).
+The UI is available in Polish and English. Data is stored only on the phone
+(`data.json` plus a `data.json.bak` backup).
 
-### Zawartość gry
+### Game content
 
-| Pakiet | Edycja | Cuda | Kategorie punktów |
+| Pack | Edition | Wonders | Score categories |
 |---|---|---|---|
-| Podstawka | 1 i 2 | Aleksandria, Babilon, Efez, Giza, Halikarnas, Olimpia, Rodos | militaria, skarbiec, cud, cywilne, handlowe, gildie, nauka |
-| Leaders | 1 i 2 | Rzym; Abu Simbel (2. edycja) | przywódcy |
-| Cities | 1 i 2 | Petra, Bizancjum | miasta, długi |
-| Armada | 1 i 2 | Syrakuzy | konflikty morskie, flota i wyspy |
-| Edifice | 1 i 2 | Kartagina, Ur | edifice |
-| Wonder Pack | 1 | Abu Simbel (wymaga Leaders), Wielki Mur, Stonehenge, Manneken Pis | – |
+| Base game | 1 & 2 | Alexandria, Babylon, Ephesus, Giza, Halicarnassus, Olympia, Rhodes | military, treasury, wonder, civilian, commercial, guilds, science |
+| Leaders | 1 & 2 | Roma; Abu Simbel (2nd edition) | leaders |
+| Cities | 1 & 2 | Petra, Byzantium | cities, debt |
+| Armada | 1 & 2 | Siracusa | naval conflicts, fleet & islands |
+| Edifice | 1 & 2 | Carthage, Ur | edifice |
+| Wonder Pack | 1 | Abu Simbel (needs Leaders), Great Wall, Stonehenge, Manneken Pis | – |
 | Babel | 1 | – | babel |
 | Promo | 1 | Manneken Pis, Catan | – |
 
-## Struktura
+## Project layout
 
 ```
-core/        logika bez zależności od platformy: dane gry, losowanie, punktacja, CSV, statystyki (+ testy)
-ui/          front-end Leptos (WASM), budowany przez Trunk
-src-tauri/   powłoka Tauri: zapis danych i eksport plików
-  gen/android/…/SharePlugin.kt   share sheet i zapis do Pobranych (Kotlin)
-design/      ikona aplikacji (SVG)
+core/        platform-independent logic: game data, randomizer, scoring, CSV, stats (+ tests)
+ui/          Leptos front-end (WebAssembly), built with Trunk
+src-tauri/   Tauri shell: on-device storage and file export
+  gen/android/…/SharePlugin.kt   share sheet and Downloads export (Kotlin)
+design/      app icon (SVG)
 ```
 
-## Budowanie
+## Building
 
-Wymagania: Rust (z targetami `wasm32-unknown-unknown` i `aarch64-linux-android`),
-`cargo install tauri-cli trunk`, JDK 17, Android SDK + NDK
-(zmienne `ANDROID_HOME` i `NDK_HOME`).
+Requirements:
+- Rust with the `wasm32-unknown-unknown` and `aarch64-linux-android` targets
+  (add `x86_64-linux-android` for the emulator)
+- `cargo install tauri-cli trunk`
+- JDK 17
+- Android SDK and NDK, with the `ANDROID_HOME` and `NDK_HOME` environment variables set
 
 ```sh
-cargo test -p wonders-core                     # testy logiki
-cd ui && trunk serve                           # UI w przeglądarce: http://127.0.0.1:1420
-cargo tauri android dev                        # na podłączonym telefonie / emulatorze
-cargo tauri android build --apk --target aarch64   # APK
+cargo test -p wonders-core                         # logic tests
+cd ui && trunk serve                               # UI in a browser: http://127.0.0.1:1420
+cargo tauri android dev                            # on a connected phone or emulator
+cargo tauri android build --apk --target aarch64   # release APK
 ```
 
-Wydanie podpisanego APK wymaga pliku `src-tauri/gen/android/keystore.properties`
-(nie jest w repozytorium):
+The APK is written to
+`src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk`.
+
+### Release signing
+
+A release APK must be signed, or Android will not install it. Create a keystore once
+and keep it out of git:
+
+```sh
+keytool -genkeypair -v -keystore wonders-release.jks -alias wonders -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Then create `src-tauri/gen/android/keystore.properties` (it is gitignored):
 
 ```properties
-storeFile=C:/ścieżka/do/wonders-release.jks
+storeFile=C:/path/to/wonders-release.jks
 storePassword=…
 keyAlias=wonders
 keyPassword=…
 ```
 
-## Licencja
+Every future update has to be signed with the same key. Without it, Android refuses
+to update the installed app, and reinstalling it erases the saved game history.
+Back up both files.
 
-Kod: MIT. Font Cinzel: SIL Open Font License (`ui/assets/fonts/OFL-Cinzel.txt`).
-7 Wonders jest znakiem towarowym Repos Production. Ta aplikacja nie jest z nimi związana.
+## Licence
+
+Code: MIT. Cinzel font: SIL Open Font License (`ui/assets/fonts/OFL-Cinzel.txt`).
+7 Wonders is a trademark of Repos Production. This app is not affiliated with them.
